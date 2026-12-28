@@ -2,6 +2,8 @@
 
 Hold Alt Gr and a key to choose from its accented letters or related symbols, like a long press on a phone keyboard. Runs in the system tray on Windows 11.
 
+![The popup for E, showing accented letters, the euro sign and Greek letters, with ê highlighted](docs/accents.png)
+
 ## Getting started
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build it. In the project folder, run:
@@ -20,6 +22,10 @@ Then start `app\AltGrAccents.exe`. Its é icon appears in the system tray, possi
 - **Capitals**: hold Shift as well, or press Shift while the popup is open. Caps Lock works too.
 - **Greek letters**: these come after the accents on the matching key, such as d for δ, l for λ and s for σ, with θ on q and t, ω on o and w, and χ on c and x. Add Shift for Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω. Where there is a second row, the down arrow reaches it.
 - **Close it without typing**: press Esc or any other key, click anywhere else, right-click the popup, or click its ✕.
+
+| Hold Alt Gr + P | Hold Alt Gr + = |
+|---|---|
+| ![The popup for P, with the Greek letter pi highlighted](docs/greek.png) | ![The popup for the equals key, with the approximately-equal sign highlighted](docs/symbols.png) |
 
 The popup can only exist while Alt Gr is held down. It also closes if you switch window or do nothing for 10 seconds, and a separate check hides it if Alt Gr turns out not to be pressed.
 
