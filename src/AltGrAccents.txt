@@ -1,0 +1,77 @@
+// Alt Gr Accents settings. Save this file and the changes apply straight away.
+//
+// Each line is:   key = characters to offer, separated by spaces
+// The first character is the one highlighted when the popup opens.
+// Capitals are worked out from the small letters, unless you add a line for the capital (as for A and B below).
+// Greek capitals that look just like Latin ones (such as Alpha and Beta) are left out that way.
+// For symbols you type with Shift, use the symbol itself as the key (as for ? and ! below).
+// Lines starting with // are ignored.
+
+// How long to hold the key before the popup appears (150 to 3000)
+HoldMilliseconds = 400
+
+// The popup closes by itself after this long without a key press (2 to 60)
+DismissAfterSeconds = 10
+
+a = á à â ä ã å æ ā ă ą α
+A = Á À Â Ä Ã Å Æ Ā Ă Ą
+b = β
+B = β
+c = ç ć č ċ ĉ © ¢ χ
+C = Ç Ć Č Ċ Ĉ © ¢
+d = ð ď đ δ
+e = é è ê ë ē ė ę ě ə € ε ϵ η
+E = É È Ê Ë Ē Ė Ę Ě Ə €
+f = ƒ φ ϕ
+g = ğ ģ ġ ĝ γ
+h = ħ ĥ η
+H = Ħ Ĥ
+i = í ì î ï ī į ı ι
+I = Í Ì Î Ï Ī Į İ
+j = ĵ
+k = ķ κ
+K = Ķ
+l = ł ľ ĺ ļ £ λ
+m = μ
+M = μ
+n = ñ ń ň ņ ŋ ν
+N = Ñ Ń Ň Ņ Ŋ
+o = ó ò ô ö õ ø œ ō ő º ω
+p = þ π φ ψ ¶
+q = θ ϑ
+r = ř ŕ ® ρ
+R = Ř Ŕ ®
+s = ß ś š ş ș § σ
+S = ẞ Ś Š Ş Ș § Σ
+t = ť ț ţ þ ™ τ θ
+T = Ť Ț Ţ Þ ™ Θ
+u = ú ù û ü ū ů ű ų υ
+U = Ú Ù Û Ü Ū Ů Ű Ų
+w = ŵ ẅ ẃ ẁ ω
+x = × ξ χ
+X = × Ξ
+y = ý ÿ ŷ ψ
+z = ž ź ż ζ
+Z = Ž Ź Ż
+
+0 = ° ⁰
+1 = ¹ ½ ¼ ⅓ ⅛
+2 = ² ⅔
+3 = ³ ¾ ⅜
+4 = € £ ¥ ¢
+$ = € £ ¥ ¢
+£ = € $ ¥ ¢
+% = ‰
+
+- = – — − •
+= = ≠ ≈ ± ≤ ≥
++ = ±
+* = × •
+/ = ÷
+? = ¿
+! = ¡
+. = … • ·
+' = ‘ ’ ′
+" = “ ” „ « » ″
+< = ≤ « ‹
+> = ≥ » ›
