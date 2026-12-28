@@ -6,13 +6,25 @@ Hold Alt Gr and a key to choose from its accented letters or related symbols, li
 
 ## Getting started
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build it. In the project folder, run:
+### Download the release
+
+If you don't want to build from source, use the ready-built program:
+
+1. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) if you don't already have it.
+2. Download `AltGrAccents.exe` from the [latest release](https://github.com/henderjj/AltGrAccents/releases/latest) and put it in a folder of its own. It creates its settings file next to itself.
+3. Run it. Its é icon appears in the system tray, possibly behind the ^ arrow.
+
+The program isn't code-signed, so Windows may show a SmartScreen warning the first time you run it.
+
+### Build from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). In the project folder, run:
 
 ```powershell
 dotnet publish src -c Release -o app
 ```
 
-Then start `app\AltGrAccents.exe`. Its é icon appears in the system tray, possibly behind the ^ arrow. A computer that only runs the built program needs just the .NET 10 Desktop Runtime.
+Then start `app\AltGrAccents.exe`.
 
 ## Using it
 
