@@ -8,14 +8,17 @@ Hold Alt Gr and a key to choose from its accented letters or related symbols, li
 
 ### Download the release
 
-If you don't want to build from source, use the ready-built program:
+If you don't want to build from source, use the ready-built installer:
 
-1. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) if you don't already have it.
-2. Download `AltGrAccents.exe` from the [latest release](https://github.com/henderjj/AltGrAccents/releases/latest) and put it in a folder of its own. It creates its settings file next to itself.
-3. Run it. Its é icon appears in the system tray, possibly behind the ^ arrow.
+1. Download `AltGrAccents-Setup.exe` from the [latest release](https://github.com/henderjj/AltGrAccents/releases/latest) and run it. It installs for your account only, so it doesn't need administrator rights.
+2. If it says the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) is missing, install that too.
+3. Start Alt Gr Accents. Its é icon appears in the system tray, possibly behind the ^ arrow.
 
-The program isn't code-signed, so Windows may show a SmartScreen warning the first time you run it.
+To update, run the newer installer. To remove it, use Settings > Apps > Installed apps.
 
+If you'd rather not install anything, download `AltGrAccents.exe` instead and run it from any folder.
+
+Neither file is code-signed, so Windows may show a SmartScreen warning the first time you run it.
 ### Build from source
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). In the project folder, run:
@@ -25,6 +28,8 @@ dotnet publish src -c Release -o app
 ```
 
 Then start `app\AltGrAccents.exe`.
+
+To build the installer as well, install [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 or later and run `installer\build.ps1`. It puts `AltGrAccents-Setup.exe` in the `dist` folder.
 
 ## Using it
 
@@ -43,9 +48,11 @@ The popup can only exist while Alt Gr is held down. It also closes if you switch
 
 ## Settings
 
-Right-click the tray icon to turn it off temporarily, start it with Windows, or edit the characters and timings. The settings are in `AltGrAccents.txt` next to the program, and changes apply when you save. Delete the file and restart to get the defaults back.
+Right-click the tray icon to turn it off temporarily, start it with Windows, or edit the characters and timings. The settings are in `%APPDATA%\AltGrAccents\AltGrAccents.txt`, and changes apply when you save. Delete the file and restart to get the defaults back.
 
-If you move the program, run it once from its new location so that "Start with Windows" follows it.
+Version 1.0 kept this file next to the program. It is moved to the new place if you replace the old `AltGrAccents.exe` with the new one and run it. The installer also copies it across if your old copy was set to start with Windows; you can then delete the old folder.
+
+If you use the program without installing it and move it, run it once from its new location so that "Start with Windows" follows it.
 
 ## Privacy
 

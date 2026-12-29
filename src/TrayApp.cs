@@ -10,7 +10,15 @@ sealed class TrayApp : ApplicationContext
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunName = "AltGrAccents";
 
-    static readonly string SettingsPath = Path.Combine(AppContext.BaseDirectory, "AltGrAccents.txt");
+    const string SettingsFile = "AltGrAccents.txt";
+
+    // %APPDATA% is where Windows expects a user's own settings: always writable, and kept when the program is updated.
+    static readonly string SettingsFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AltGrAccents");
+    static readonly string SettingsPath = Path.Combine(SettingsFolder, SettingsFile);
+
+    // Version 1.0 kept the file next to the program.
+    static readonly string OldSettingsPath = Path.Combine(AppContext.BaseDirectory, SettingsFile);
 
     readonly PopupForm _popup = new();
     readonly KeyboardHook _hook;
@@ -42,6 +50,7 @@ sealed class TrayApp : ApplicationContext
         _hook = new KeyboardHook(LoadSettings(), popupWindow, state => _popup.BeginInvoke(() => _popup.Display(state)));
         _popup.ItemClicked += _hook.Select;
         _popup.DismissClicked += _hook.Dismiss;
+        _popup.QuitRequested += ExitThread;
 
         enabled.CheckedChanged += (_, _) =>
         {
@@ -50,8 +59,9 @@ sealed class TrayApp : ApplicationContext
         };
         autoStart.Click += (_, _) => { SetAutoStart(!autoStart.Checked); autoStart.Checked = AutoStartCommand() is not null; };
 
-        // If the program has been moved, point the start-up entry at its new home.
-        if (autoStart.Checked) SetAutoStart(true);
+        // If the program has been moved, point the start-up entry at its new home. If the entry leads to
+        // another copy that still exists, leave it alone.
+        if (AutoStartCommand() is { } command && !File.Exists(command.Trim('"'))) SetAutoStart(true);
 
         SystemEvents.SessionSwitch += OnSessionSwitch;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
@@ -59,7 +69,7 @@ sealed class TrayApp : ApplicationContext
         _reload.Tick += (_, _) => { _reload.Stop(); _hook.SetMap(LoadSettings()); };
         if (File.Exists(SettingsPath))
         {
-            _watcher = new FileSystemWatcher(AppContext.BaseDirectory, Path.GetFileName(SettingsPath)) { SynchronizingObject = _popup };
+            _watcher = new FileSystemWatcher(SettingsFolder, SettingsFile) { SynchronizingObject = _popup };
             _watcher.Changed += OnSettingsChanged;
             _watcher.Created += OnSettingsChanged;
             _watcher.Renamed += OnSettingsChanged;
@@ -78,8 +88,13 @@ sealed class TrayApp : ApplicationContext
         string text = DefaultSettings();
         try
         {
-            if (File.Exists(SettingsPath)) text = File.ReadAllText(SettingsPath);
-            else File.WriteAllText(SettingsPath, text);
+            if (!File.Exists(SettingsPath))
+            {
+                Directory.CreateDirectory(SettingsFolder);
+                if (File.Exists(OldSettingsPath)) MoveOldSettings();
+                else File.WriteAllText(SettingsPath, text);
+            }
+            text = File.ReadAllText(SettingsPath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -88,6 +103,14 @@ sealed class TrayApp : ApplicationContext
         CharacterMap map = CharacterMap.Parse(text);
         if (map.Problems.Count > 0) Notify("Some lines in the settings file were skipped:\n" + string.Join("\n", map.Problems.Take(3)));
         return map;
+    }
+
+    static void MoveOldSettings()
+    {
+        File.Copy(OldSettingsPath, SettingsPath);
+        // Leaving the old file would invite editing the wrong one, but it does no harm if it can't be removed.
+        try { File.Delete(OldSettingsPath); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     static string DefaultSettings()

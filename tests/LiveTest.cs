@@ -15,6 +15,8 @@ static class LiveTest
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
 
+    [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr window, uint message, IntPtr w, IntPtr l);
+
     sealed class FocusLost : Exception;
 
     static readonly List<string> Log = [];
@@ -26,6 +28,30 @@ static class LiveTest
     public static int Run(string exe, string shots)
     {
         ApplicationConfiguration.Initialize();
+        if (Mutex.TryOpenExisting(@"Local\AltGrAccents", out _))
+        {
+            Console.WriteLine("Exit the running copy of Alt Gr Accents first (right-click its tray icon).");
+            return 1;
+        }
+        string? original = File.Exists(Settings) ? File.ReadAllText(Settings) : null;
+        using (var defaults = new StreamReader(typeof(LiveTest).Assembly.GetManifestResourceStream("AltGrAccents.txt")!))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Settings)!);
+            File.WriteAllText(Settings, defaults.ReadToEnd());
+        }
+        try { return RunWithDefaults(exe, shots); }
+        finally
+        {
+            if (original is null) File.Delete(Settings);
+            else File.WriteAllText(Settings, original);
+        }
+    }
+
+    static readonly string Settings = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AltGrAccents", "AltGrAccents.txt");
+
+    static int RunWithDefaults(string exe, string shots)
+    {
         using Process app = Process.Start(exe);
         _form = new Form { Text = "Alt Gr Accents live test (closes by itself)", Size = new Size(520, 160), StartPosition = FormStartPosition.CenterScreen, TopMost = true };
         _box = new TextBox { Dock = DockStyle.Fill, Multiline = true, Font = new Font("Segoe UI", 20) };
@@ -38,7 +64,7 @@ static class LiveTest
             new Thread(() =>
             {
                 Point cursor = Cursor.Position;
-                try { Steps(exe, shots); }
+                try { Steps(shots); }
                 catch (FocusLost) { _failed++; Console.WriteLine("STOPPED: the test window lost focus"); }
                 catch (Exception ex) { _failed++; Console.WriteLine("STOPPED: " + ex); }
                 finally
@@ -51,13 +77,14 @@ static class LiveTest
             }) { IsBackground = true }.Start();
         };
         Application.Run(_form);
-        app.Kill();
-        app.WaitForExit();
+        PostMessageW(0xFFFF, Native.RegisterWindowMessageW("AltGrAccents.Quit"), 0, 0);
+        Check("closes when the installer asks", app.WaitForExit(5000), true);
+        if (!app.HasExited) app.Kill();
         Console.WriteLine($"{_passed} passed, {_failed} failed");
         return _failed;
     }
 
-    static void Steps(string exe, string shots)
+    static void Steps(string shots)
     {
         for (int i = 0; i < 100 && (_popup = FindWindowW(null, "Alt Gr Accents")) == IntPtr.Zero; i++) Thread.Sleep(50);
         Check("app started", _popup != IntPtr.Zero, true);
@@ -143,11 +170,10 @@ static class LiveTest
         Key('E', false); AltGr(false); Take();
 
         // Changing the settings file while running, and the time limit
-        string settings = Path.Combine(Path.GetDirectoryName(exe)!, "AltGrAccents.txt");
-        string original = File.ReadAllText(settings);
+        string original = File.ReadAllText(Settings);
         try
         {
-            File.WriteAllText(settings, original.Replace("DismissAfterSeconds = 10", "DismissAfterSeconds = 2").Replace("e = é", "e = ⓔ é"));
+            File.WriteAllText(Settings, original.Replace("DismissAfterSeconds = 10", "DismissAfterSeconds = 2").Replace("e = é", "e = ⓔ é"));
             Thread.Sleep(900);
             AltGr(true); Hold('E'); Key('E', false);
             Thread.Sleep(900);
@@ -159,7 +185,7 @@ static class LiveTest
             AltGr(true); Hold('E'); Key('E', false); AltGr(false);
             Check("edited characters are picked up", Take(), "ⓔ");
         }
-        finally { File.WriteAllText(settings, original); }
+        finally { File.WriteAllText(Settings, original); }
 
         Check("no modifier left down", new[] { Vk.LControl, Vk.RControl, Vk.LShift, Vk.LMenu, Vk.RMenu }.Any(Native.IsDown), false);
         Check("app still running", FindWindowW(null, "Alt Gr Accents") != IntPtr.Zero, true);

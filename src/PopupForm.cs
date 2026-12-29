@@ -9,6 +9,9 @@ sealed class PopupForm : Form
 {
     const string Hint = "Release Alt Gr to insert   ·   Esc to cancel";
 
+    // The installer broadcasts this to close the program before replacing or removing it.
+    static readonly uint QuitMessage = Native.RegisterWindowMessageW("AltGrAccents.Quit");
+
     readonly Timer _guard = new() { Interval = 100 };
     PopupState? _state;
     Rectangle[] _cells = [];
@@ -20,11 +23,11 @@ sealed class PopupForm : Form
 
     public event Action<int>? ItemClicked;
     public event Action? DismissClicked;
+    public event Action? QuitRequested;
 
     public PopupForm()
     {
         FormBorderStyle = FormBorderStyle.None;
-        ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         DoubleBuffered = true;
@@ -38,9 +41,12 @@ sealed class PopupForm : Form
     {
         get
         {
-            const int topmost = 0x8, toolWindow = 0x80, noActivate = 0x08000000;
+            // The tool window style keeps this off the taskbar. ShowInTaskbar = false would too, but it gives the window
+            // a hidden owner, and Windows doesn't deliver broadcasts such as QuitMessage to hidden, owned windows.
+            const int topmost = 0x8, toolWindow = 0x80, noActivate = 0x08000000, taskbarButton = 0x40000;
             CreateParams cp = base.CreateParams;
             cp.ExStyle |= topmost | toolWindow | noActivate;
+            cp.ExStyle &= ~taskbarButton;
             return cp;
         }
     }
@@ -57,6 +63,9 @@ sealed class PopupForm : Form
     {
         const int mouseActivate = 0x21, noActivate = 3;
         if (m.Msg == mouseActivate) { m.Result = noActivate; return; }
+        // Closing this window alone would leave the program running without a popup, so treat both as "exit".
+        const int close = 0x10;
+        if (m.Msg == close || (QuitMessage != 0 && m.Msg == (int)QuitMessage)) { QuitRequested?.Invoke(); return; }
         base.WndProc(ref m);
     }
 
