@@ -67,6 +67,16 @@ To spot Alt Gr, the program has to see every key press, using a Windows keyboard
 
 `dotnet run --project tests` checks the key-handling logic. `Tests.exe --live <path to AltGrAccents.exe> <screenshot folder>` drives the real program in a small test window for about 20 seconds; close any running copy first and leave the keyboard and mouse alone.
 
+`installer\test.ps1` installs, updates and uninstalls the built installer. It is meant for a clean PC and stops if Alt Gr Accents is already in use.
+
+GitHub builds the program and runs the logic and installer tests on every push and pull request. The live test isn't included, because it needs a UK keyboard layout.
+
+## Releasing
+
+1. Change `Version` in `src\AltGrAccents.csproj` and push it to `main`.
+2. Push a matching tag, for example `git tag v1.2.0` and then `git push origin v1.2.0`.
+
+GitHub then builds and tests that version and, if everything passes, publishes the release with both files attached.
 ## Licence
 
 [MIT](LICENSE)
